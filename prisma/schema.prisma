@@ -1,0 +1,93 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  
+  carts   Cart[]
+  rentals Rental[]
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  category      Category
+  pricePerHour  Int
+  pricePerDay   Int
+  pricePerWeek  Int
+  pricePerMonth Int
+  accessLink    String
+  thumbnail     String
+  description   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  carts   Cart[]
+  rentals Rental[]
+}
+
+model Cart {
+  id           String       @id @default(cuid())
+  userId       String
+  productId    String
+  quantity     Int          @default(1)
+  durationType String       @default("per_week")
+  isChecked    Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Rental {
+  id             String   @id @default(cuid())
+  userId         String
+  productId      String
+  quantity       Int
+  durationType   String
+  totalPrice     Int
+  status         String   @default("MENUNGGU_KONFIRMASI")
+  paymentMethod  String   @default("bank")
+  startDate      DateTime?
+  endDate        DateTime?
+  createdAt      DateTime @default(now())
+  
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum Category {
+  game
+  aplikasi_android
+}
+
+enum DurationType {
+  per_hour
+  per_day
+  per_week
+  per_month
+}
+
+enum RentalStatus {
+  MENUNGGU_KONFIRMASI
+  AKTIF
+  KADALUARSA
+}
